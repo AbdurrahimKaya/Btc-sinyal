@@ -26,14 +26,8 @@ class Liq {
   Liq(this.price, this.usd, this.longLiq);
 }
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await notif.initialize(const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher')));
-  await notif
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.requestNotificationsPermission();
   runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Home()));
 }
 
@@ -49,55 +43,81 @@ class _HomeState extends State<Home> {
   List<Liq> liqs = [];
   Sig? last;
   WebSocketChannel? kch, lch;
-  String durum = 'Baglaniyor...';
+  String durum = 'Baslatiliyor...';
 
   @override
   void initState() {
     super.initState();
+    initNotif();
     start();
   }
 
+  Future<void> initNotif() async {
+    try {
+      await notif.initialize(const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+      await notif
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestNotificationsPermission();
+    } catch (e) {
+      durum = 'Bildirim hatasi: $e';
+    }
+  }
+
   Future<void> start() async {
-    final r = await http.get(Uri.parse(
-        'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=200'));
-    final List d = jsonDecode(r.body);
-    cs = d
-        .map((e) => Candle(e[0], double.parse(e[1]), double.parse(e[2]),
-            double.parse(e[3]), double.parse(e[4])))
-        .toList();
-    analyze(false);
-    kch = WebSocketChannel.connect(Uri.parse(
-        'wss://fstream.binance.com/ws/btcusdt@kline_5m'));
-    kch!.stream.listen((m) {
-      final k = jsonDecode(m)['k'];
-      final c = Candle(k['t'], double.parse(k['o']), double.parse(k['h']),
-          double.parse(k['l']), double.parse(k['c']));
-      if (cs.last.t == c.t) {
-        cs[cs.length - 1] = c;
-      } else {
-        cs.add(c);
-        if (cs.length > 300) cs.removeAt(0);
+    try {
+      if (mounted) setState(() => durum = 'Veri cekiliyor...');
+      final r = await http
+          .get(Uri.parse(
+              'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=200'))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode != 200) {
+        throw 'HTTP ${r.statusCode}';
       }
-      if (k['x'] == true) analyze(true);
-      setState(() => durum = 'Canli: ${c.c.toStringAsFixed(1)}');
-    }, onDone: reconnect, onError: (_) => reconnect());
-    lch = WebSocketChannel.connect(
-        Uri.parse('wss://fstream.binance.com/ws/btcusdt@forceOrder'));
-    lch!.stream.listen((m) {
-      final o = jsonDecode(m)['o'];
-      final p = double.parse(o['ap'] == '0' ? o['p'] : o['ap']);
-      final q = double.parse(o['q']);
-      liqs.insert(0, Liq(p, p * q, o['S'] == 'SELL'));
-      if (liqs.length > 40) liqs.removeLast();
-      setState(() {});
-    });
+      final List d = jsonDecode(r.body);
+      cs = d
+          .map((e) => Candle(e[0], double.parse(e[1]), double.parse(e[2]),
+              double.parse(e[3]), double.parse(e[4])))
+          .toList();
+      analyze(false);
+      if (mounted) setState(() => durum = 'Canli');
+      kch?.sink.close();
+      lch?.sink.close();
+      kch = WebSocketChannel.connect(
+          Uri.parse('wss://fstream.binance.com/ws/btcusdt@kline_5m'));
+      kch!.stream.listen((m) {
+        final k = jsonDecode(m)['k'];
+        final c = Candle(k['t'], double.parse(k['o']), double.parse(k['h']),
+            double.parse(k['l']), double.parse(k['c']));
+        if (cs.last.t == c.t) {
+          cs[cs.length - 1] = c;
+        } else {
+          cs.add(c);
+          if (cs.length > 300) cs.removeAt(0);
+        }
+        if (k['x'] == true) analyze(true);
+        if (mounted) setState(() => durum = 'Canli: ${c.c.toStringAsFixed(1)}');
+      }, onDone: reconnect, onError: (_) => reconnect());
+      lch = WebSocketChannel.connect(
+          Uri.parse('wss://fstream.binance.com/ws/btcusdt@forceOrder'));
+      lch!.stream.listen((m) {
+        final o = jsonDecode(m)['o'];
+        final p = double.parse(o['ap'] == '0' ? o['p'] : o['ap']);
+        final q = double.parse(o['q']);
+        liqs.insert(0, Liq(p, p * q, o['S'] == 'SELL'));
+        if (liqs.length > 40) liqs.removeLast();
+        if (mounted) setState(() {});
+      }, onError: (_) {});
+    } catch (e) {
+      if (mounted) setState(() => durum = 'Hata: $e');
+      reconnect();
+    }
   }
 
   void reconnect() {
-    Future.delayed(const Duration(seconds: 3), () {
-      kch?.sink.close();
-      lch?.sink.close();
-      start();
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) start();
     });
   }
 
@@ -170,10 +190,19 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: Text('BTCUSDT 5dk  $durum'), backgroundColor: Colors.grey[900]),
+      appBar: AppBar(title: Text('BTCUSDT 5dk'), backgroundColor: Colors.grey[900]),
       body: cs.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(durum,
+                      style: const TextStyle(color: Colors.white, fontSize: 16))))
           : Column(children: [
+              Container(
+                  color: Colors.grey[900],
+                  padding: const EdgeInsets.all(4),
+                  width: double.infinity,
+                  child: Text(durum, style: const TextStyle(color: Colors.white70))),
               Expanded(
                   child: CustomPaint(
                       size: Size.infinite, painter: Chart(cs, sigs, liqs, last))),
