@@ -379,6 +379,7 @@ for (final k in [10, 20, 25, 50, 100]) {
         Offset(gen - 165, yy), renk);
   }
 }
+  }
     for (var i = 0; i < v.length; i++) {
       final c = v[i];
       final p = Paint()
