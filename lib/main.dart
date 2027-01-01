@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_background/flutter_background.dart';
 
 final notif = FlutterLocalNotificationsPlugin();
 
@@ -60,6 +61,11 @@ class _HomeState extends State<Home> {
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
+      final ok = await FlutterBackground.initialize(
+    androidConfig: FlutterBackgroundAndroidConfig(
+        notificationTitle: 'BTC Sinyal',
+        notificationText: 'Canli takip acik'));
+if (ok) await FlutterBackground.enableBackgroundExecution();
     } catch (e) {
       durum = 'Bildirim hatasi: $e';
     }
