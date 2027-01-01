@@ -20,6 +20,7 @@ jobs:
       - name: Izinler ve desugaring
         run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.WAKE_LOCK"/><application#' android/app/src/main/AndroidManifest.xml
+          sed -i -e 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><application#' -e 's#</application>#<service android:name="de.julianassmann.flutter_background.IsolateHolderService" android:exported="false" android:foregroundServiceType="specialUse"/></application>#' android/app/src/main/AndroidManifest.xml
           sed -i 's#sourceCompatibility = .*#isCoreLibraryDesugaringEnabled = true\n        sourceCompatibility = JavaVersion.VERSION_17#' android/app/build.gradle.kts
           printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
       - run: flutter pub get
