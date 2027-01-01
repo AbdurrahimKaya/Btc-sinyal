@@ -28,9 +28,9 @@ class Sig {
 class Liq {
   final double price, usd;
   final bool longLiq;
+  final DateTime zaman = DateTime.now();
   Liq(this.price, this.usd, this.longLiq);
 }
-
 String f(double v) => v.toStringAsFixed(0);
 
 void main() {
@@ -315,7 +315,6 @@ class _HomeState extends State<Home> {
     );
   }
 }
-
 class Chart extends CustomPainter {
   final List<Candle> cs;
   final List<Sig> sigs;
@@ -327,8 +326,7 @@ class Chart extends CustomPainter {
     final p = TextPainter(
         text: TextSpan(
             text: t,
-            style: TextStyle(
-                color: renk, fontSize: 11, backgroundColor: zemin)),
+            style: TextStyle(color: renk, fontSize: 11, backgroundColor: zemin)),
         textDirection: TextDirection.ltr)
       ..layout();
     p.paint(cv, o);
@@ -346,8 +344,8 @@ class Chart extends CustomPainter {
       }
     }
     final ort = v.map((e) => e.c).reduce((a, b) => a + b) / v.length;
-hi = math.max(hi, ort * 1.011);
-lo = math.min(lo, ort * 0.989);
+    hi = math.max(hi, ort * 1.011);
+    lo = math.min(lo, ort * 0.989);
     final pad = (hi - lo) * 0.06 + 1;
     hi += pad;
     lo -= pad;
@@ -360,26 +358,36 @@ lo = math.min(lo, ort * 0.989);
         Paint()
           ..color = renk
           ..strokeWidth = k);
-var ustte = 0, altta = 0;
-for (final k in [10, 20, 25, 50, 100]) {
-  for (final yon in [1, -1]) {
-    final p = ort * (1 + yon * (1 / k - 0.004));
-    final fark = (p - v.last.c) / v.last.c * 100;
-    final renk = yon > 0 ? Colors.cyan : Colors.orange;
-    double yy;
-    if (p > hi) {
-      yy = 4.0 + 14 * ustte++;
-    } else if (p < lo) {
-      yy = sz.height - 16 - 14 * altta++;
-    } else {
-      cizgi(p, renk.withOpacity(0.18), 8);
-      yy = y(p) - 7;
+
+    for (var i = 0; i <= 5; i++) {
+      final p = lo + (hi - lo) * i / 5;
+      cizgi(p, Colors.white10);
+      yaz(cv, f(p), Offset(gen + 6, y(p) - 7), soft);
     }
-    yaz(cv, '${k}x ${yon > 0 ? 'Short' : 'Long'} ${f(p)} (${fark.toStringAsFixed(1)}%)',
-        Offset(gen - 165, yy), renk);
-  }
-}
-  }
+    for (final l in liqs) {
+      if (l.price < lo || l.price > hi) continue;
+      cizgi(l.price, (l.longLiq ? Colors.orange : Colors.cyan).withOpacity(0.45),
+          (l.usd / 50000).clamp(1.0, 6.0));
+    }
+    var ustte = 0, altta = 0;
+    for (final k in [10, 20, 25, 50, 100]) {
+      for (final yon in [1, -1]) {
+        final p = ort * (1 + yon * (1 / k - 0.004));
+        final fark = (p - v.last.c) / v.last.c * 100;
+        final renk = yon > 0 ? Colors.cyan : Colors.orange;
+        double yy;
+        if (p > hi) {
+          yy = 4.0 + 14 * ustte++;
+        } else if (p < lo) {
+          yy = sz.height - 16 - 14 * altta++;
+        } else {
+          cizgi(p, renk.withOpacity(0.18), 8);
+          yy = y(p) - 7;
+        }
+        yaz(cv, '${k}x ${yon > 0 ? 'Short' : 'Long'} ${f(p)} (${fark.toStringAsFixed(1)}%)',
+            Offset(gen - 165, yy), renk);
+      }
+    }
     for (var i = 0; i < v.length; i++) {
       final c = v[i];
       final p = Paint()
@@ -387,9 +395,9 @@ for (final k in [10, 20, 25, 50, 100]) {
         ..strokeWidth = 1;
       final x = i * w + w / 2;
       cv.drawLine(Offset(x, y(c.h)), Offset(x, y(c.l)), p);
-      cv.drawRRect(
-          RRect.fromLTRBR(i * w + 0.8, y(math.max(c.o, c.c)), (i + 1) * w - 0.8,
-              y(math.min(c.o, c.c)) + 1, const Radius.circular(1)),
+      cv.drawRect(
+          Rect.fromLTRB(i * w + 0.8, y(math.max(c.o, c.c)), (i + 1) * w - 0.8,
+              y(math.min(c.o, c.c)) + 1),
           p);
       for (final g in sigs.where((g) => g.t == c.t)) {
         yaz(cv, g.long ? ' L ' : ' S ',
