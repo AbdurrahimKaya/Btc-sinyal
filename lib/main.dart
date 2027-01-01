@@ -46,6 +46,7 @@ class _HomeState extends State<Home> {
   WebSocketChannel? kch, lch;
   String durum = 'Baslatiliyor...';
   String servis = '?';
+  int sonBildirim = 0;
 
   @override
   void initState() {
@@ -116,6 +117,20 @@ cs = tum;
           if (cs.length > 300) cs.removeAt(0);
         }
         if (k['x'] == true) analyze(true);
+        final simdi = DateTime.now().millisecondsSinceEpoch;
+if (simdi - sonBildirim > 5000) {
+  sonBildirim = simdi;
+  notif.show(
+      1,
+      'BTC: ${c.c.toStringAsFixed(1)} \$',
+      'Canli fiyat',
+      NotificationDetails(
+          android: AndroidNotificationDetails('fiyat', 'Canli fiyat',
+              importance: Importance.low,
+              priority: Priority.low,
+              ongoing: true,
+              onlyAlertOnce: true)));
+}
         if (mounted) setState(() => durum = 'Canli: ${c.c.toStringAsFixed(1)}');
       }, onDone: reconnect, onError: (_) => reconnect());
       lch = WebSocketChannel.connect(
