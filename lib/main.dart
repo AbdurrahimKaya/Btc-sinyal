@@ -213,6 +213,23 @@ class _HomeState extends State<Home> {
                   foregroundColor: secili ? gold : soft,
                   side: BorderSide(color: secili ? gold : card)),
               child: Text(ad, style: const TextStyle(fontSize: 12)))));
+  
+  void likListe() {
+  showModalBottomSheet(
+      context: context,
+      backgroundColor: card,
+      builder: (_) => liqs.isEmpty
+          ? const Center(child: Text('Henüz likidasyon gelmedi'))
+          : ListView(
+              children: liqs
+                  .map((l) => ListTile(
+                      title: Text(
+                          '${l.longLiq ? 'LONG' : 'SHORT'} likidasyonu  ${f(l.price)}',
+                          style: TextStyle(
+                              color: l.longLiq ? Colors.orange : Colors.cyan)),
+                      trailing: Text('${f(l.usd)} \$')))
+                  .toList()));
+  }
 
   void gecmis() {
     showModalBottomSheet(
@@ -289,7 +306,7 @@ class _HomeState extends State<Home> {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Row(children: [
               dugme('TP / SL', cizgi, () => setState(() => cizgi = !cizgi)),
-              dugme('Likidasyon', likit, () => setState(() => likit = !likit)),
+              dugme('Likidasyon (${liqs.length})', liqs.isNotEmpty, likListe),
               dugme('Sinyaller', false, gecmis),
             ])),
       ])),
