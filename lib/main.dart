@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_background/flutter_background.dart';
 
 final notif = FlutterLocalNotificationsPlugin();
 
@@ -44,6 +45,7 @@ class _HomeState extends State<Home> {
   Sig? last;
   WebSocketChannel? kch, lch;
   String durum = 'Baslatiliyor...';
+  String servis = '?';
 
   @override
   void initState() {
@@ -60,6 +62,16 @@ class _HomeState extends State<Home> {
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
+      try {
+  final ok = await FlutterBackground.initialize(
+      androidConfig: FlutterBackgroundAndroidConfig(
+          notificationTitle: 'BTC Sinyal',
+          notificationText: 'Canli takip acik'));
+  final acik = ok && await FlutterBackground.enableBackgroundExecution();
+  servis = acik ? 'acik' : 'izin yok';
+} catch (e) {
+  servis = '$e';
+      }
     } catch (e) {
       durum = 'Bildirim hatasi: $e';
     }
@@ -209,7 +221,7 @@ cs = tum;
                   color: Colors.grey[900],
                   padding: const EdgeInsets.all(4),
                   width: double.infinity,
-                  child: Text(durum, style: const TextStyle(color: Colors.white70))),
+                  child: Text('$durum | Servis: $servis', style: const TextStyle(color: Colors.white70))),
               Expanded(
                   child: CustomPaint(
                       size: Size.infinite, painter: Chart(cs, sigs, liqs, last))),
