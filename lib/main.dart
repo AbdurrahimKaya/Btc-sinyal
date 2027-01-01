@@ -85,7 +85,7 @@ class _HomeState extends State<Home> {
       kch?.sink.close();
       lch?.sink.close();
       kch = WebSocketChannel.connect(
-          Uri.parse('wss://fstream.binance.com/ws/btcusdt@kline_5m'));
+          Uri.parse('wss://fstream.binance.com/market/ws/btcusdt@kline_5m'));
       kch!.stream.listen((m) {
         final k = jsonDecode(m)['k'];
         final c = Candle(k['t'], double.parse(k['o']), double.parse(k['h']),
@@ -100,7 +100,7 @@ class _HomeState extends State<Home> {
         if (mounted) setState(() => durum = 'Canli: ${c.c.toStringAsFixed(1)}');
       }, onDone: reconnect, onError: (_) => reconnect());
       lch = WebSocketChannel.connect(
-          Uri.parse('wss://fstream.binance.com/ws/btcusdt@forceOrder'));
+          Uri.parse('wss://fstream.binance.com/market/ws/btcusdt@forceOrder'));
       lch!.stream.listen((m) {
         final o = jsonDecode(m)['o'];
         final p = double.parse(o['ap'] == '0' ? o['p'] : o['ap']);
