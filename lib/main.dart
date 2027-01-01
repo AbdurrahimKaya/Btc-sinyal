@@ -19,6 +19,7 @@ class Candle {
 
 class Sig {
   final bool long;
+  final DateTime zaman = DateTime.now();
   final double entry, sl, tp1, tp2;
   final int t;
   Sig(this.long, this.entry, this.sl, this.tp1, this.tp2, this.t);
@@ -227,6 +228,7 @@ class _HomeState extends State<Home> {
                           '${l.longLiq ? 'LONG' : 'SHORT'} likidasyonu  ${f(l.price)}',
                           style: TextStyle(
                               color: l.longLiq ? Colors.orange : Colors.cyan)),
+                    subtitle: Text('Saat ${l.zaman.hour.toString().padLeft(2, '0')}:${l.zaman.minute.toString().padLeft(2, '0')}:${l.zaman.second.toString().padLeft(2, '0')}'),
                       trailing: Text('${f(l.usd)} \$')))
                   .toList()));
   }
@@ -358,26 +360,25 @@ lo = math.min(lo, ort * 0.989);
         Paint()
           ..color = renk
           ..strokeWidth = k);
-for (final k in [100, 50]) {
+var ustte = 0, altta = 0;
+for (final k in [10, 20, 25, 50, 100]) {
   for (final yon in [1, -1]) {
-    final p = ort * (1 + yon / k);
-    if (p > hi || p < lo) continue;
+    final p = ort * (1 + yon * (1 / k - 0.004));
+    final fark = (p - v.last.c) / v.last.c * 100;
     final renk = yon > 0 ? Colors.cyan : Colors.orange;
-    cizgi(p, renk.withOpacity(0.18), 10);
-    yaz(cv, '${yon > 0 ? 'Short' : 'Long'} lik. ${k}x ~${f(p)}',
-        Offset(gen - 150, y(p) - 7), renk);
+    double yy;
+    if (p > hi) {
+      yy = 4.0 + 14 * ustte++;
+    } else if (p < lo) {
+      yy = sz.height - 16 - 14 * altta++;
+    } else {
+      cizgi(p, renk.withOpacity(0.18), 8);
+      yy = y(p) - 7;
+    }
+    yaz(cv, '${k}x ${yon > 0 ? 'Short' : 'Long'} ${f(p)} (${fark.toStringAsFixed(1)}%)',
+        Offset(gen - 165, yy), renk);
   }
 }
-    for (var i = 0; i <= 5; i++) {
-      final p = lo + (hi - lo) * i / 5;
-      cizgi(p, Colors.white10);
-      yaz(cv, f(p), Offset(gen + 6, y(p) - 7), soft);
-    }
-    for (final l in liqs) {
-      if (l.price < lo || l.price > hi) continue;
-      cizgi(l.price, (l.longLiq ? Colors.orange : Colors.cyan).withOpacity(0.45),
-          (l.usd / 50000).clamp(1.0, 6.0));
-    }
     for (var i = 0; i < v.length; i++) {
       final c = v[i];
       final p = Paint()
