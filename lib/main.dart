@@ -343,6 +343,9 @@ class Chart extends CustomPainter {
         lo = math.min(lo, p);
       }
     }
+    final ort = v.map((e) => e.c).reduce((a, b) => a + b) / v.length;
+hi = math.max(hi, ort * 1.011);
+lo = math.min(lo, ort * 0.989);
     final pad = (hi - lo) * 0.06 + 1;
     hi += pad;
     lo -= pad;
@@ -355,7 +358,16 @@ class Chart extends CustomPainter {
         Paint()
           ..color = renk
           ..strokeWidth = k);
-
+for (final k in [100, 50]) {
+  for (final yon in [1, -1]) {
+    final p = ort * (1 + yon / k);
+    if (p > hi || p < lo) continue;
+    final renk = yon > 0 ? Colors.cyan : Colors.orange;
+    cizgi(p, renk.withOpacity(0.18), 10);
+    yaz(cv, '${yon > 0 ? 'Short' : 'Long'} lik. ${k}x ~${f(p)}',
+        Offset(gen - 150, y(p) - 7), renk);
+  }
+}
     for (var i = 0; i <= 5; i++) {
       final p = lo + (hi - lo) * i / 5;
       cizgi(p, Colors.white10);
