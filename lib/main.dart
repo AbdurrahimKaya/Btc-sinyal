@@ -80,7 +80,14 @@ class _HomeState extends State<Home> {
           .map((e) => Candle(e[0], double.parse(e[1]), double.parse(e[2]),
               double.parse(e[3]), double.parse(e[4])))
           .toList();
-      analyze(false);
+      final tum = cs;
+sigs = [];
+last = null;
+for (var i = 30; i <= tum.length; i++) {
+  cs = tum.sublist(0, i);
+  analyze(false);
+}
+cs = tum;
       if (mounted) setState(() => durum = 'Canli');
       kch?.sink.close();
       lch?.sink.close();
@@ -190,7 +197,7 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: Text('BTCUSDT 5dk'), backgroundColor: Colors.grey[900]),
+      appBar: AppBar(title: Text('BTCUSDT 5dk'), backgroundColor: Colors.grey[900], foregroundColor: Colors.white),
       body: cs.isEmpty
           ? Center(
               child: Padding(
