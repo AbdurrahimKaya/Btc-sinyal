@@ -58,7 +58,7 @@ class _HomeState extends State<Home> {
   List<Sig> sigs = [];
   List<Liq> liqs = [];
   StreamSubscription? ks, ls;
-  String durum = 'Veri cekiliyor...', servis = '?', tf = '5m';
+  String durum = 'Veri cekiliyor...', servis = '?', tf = '1h';
   int sonBildirim = 0, adet = 60, baz = 60, surum = 0;
   bool cizgi = true, likit = true, bekliyor = false;
 
@@ -281,24 +281,24 @@ Future<void> trendAl() async {
                         trailing: Text('${f(l.usd)} \$')))
                     .toList()));
   }
-String sayac(bool hedef) {
-  var kazanc = 0, kayip = 0;
+  String sayac(bool hedef) {
+  var kazanc = 0, n = 0;
+  var net = 0.0;
   for (final s in sigs) {
+    final risk = (s.entry - s.sl).abs();
+    final tp = hedef ? s.tp2 : s.tp1;
     for (final c in cs.where((c) => c.t > s.t)) {
-      if (s.long ? c.l <= s.sl : c.h >= s.sl) {
-        kayip++;
-        break;
-      }
-      final tp = hedef ? s.tp2 : s.tp1;
-      if (s.long ? c.h >= tp : c.l <= tp) {
-        kazanc++;
-        break;
-      }
+      final kayip = s.long ? c.l <= s.sl : c.h >= s.sl;
+      final kar = s.long ? c.h >= tp : c.l <= tp;
+      if (!kayip && !kar) continue;
+      n++;
+      if (!kayip) kazanc++;
+      net += (kayip ? -1 : (tp - s.entry).abs() / risk) - s.entry * 0.001 / risk;
+      break;
     }
   }
-  final n = kazanc + kayip;
-  return n == 0 ? 'veri yok' : '$kazanc/$n (%${(kazanc * 100 / n).round()})';
-}
+  return n == 0 ? 'veri yok' : '$kazanc/$n  net ${net.toStringAsFixed(1)}R';
+  }
   void gecmis() {
     showModalBottomSheet(
         context: context,
@@ -357,7 +357,7 @@ String sayac(bool hedef) {
         ]),
             Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Text('TP1: ${sayac(false)}   Hedef: ${sayac(true)}',
+    child: Text('TP1: ${sayac(false)}\nHedef: ${sayac(true)}',
         style: const TextStyle(color: gold, fontSize: 12))),
         Expanded(
             child: GestureDetector(
