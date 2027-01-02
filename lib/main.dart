@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_background/flutter_background.dart';
+import 'demo.dart';
 
 final notif = FlutterLocalNotificationsPlugin();
 const bg = Color(0xFF0B0E11), card = Color(0xFF161B22), gold = Color(0xFFF0B90B);
@@ -66,6 +67,7 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     init();
+    demo.yukle();
     start();
   }
 
@@ -157,6 +159,7 @@ if (no != surum) return;
       cs.add(c);
       if (cs.length > 300) cs.removeAt(0);
     }
+    demo.tik(c.c);
     if (k['x'] == true) {
   trendAl().catchError((_) {}).then((_) {
     final i = cs.indexWhere((e) => e.t == c.t);
@@ -404,6 +407,7 @@ Future<void> trendAl() async {
               dugme('TP / SL', cizgi, () => setState(() => cizgi = !cizgi)),
               dugme('Likidasyon (${liqs.length})', liqs.isNotEmpty, likListe),
               dugme('Sinyaller', false, gecmis),
+              dugme('Demo', false, () => Navigator.push(context, MaterialPageRoute(builder: (_) => DemoSayfa(sigs.isEmpty ? 0.01 : (sigs.last.entry - sigs.last.sl).abs() / sigs.last.entry)))),
               dugme('Dalga', dalga, () => setState(() => dalga = !dalga)),
             ])),
       ])),
