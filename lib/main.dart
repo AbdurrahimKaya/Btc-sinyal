@@ -11,6 +11,7 @@ final notif = FlutterLocalNotificationsPlugin();
 const bg = Color(0xFF0B0E11), card = Color(0xFF161B22), gold = Color(0xFFF0B90B);
 const up = Color(0xFF0ECB81), down = Color(0xFFF6465D), soft = Color(0xFF848E9C);
 double olcek = 1.0;
+bool dalga = true;
 
 class Candle {
   final int t;
@@ -367,6 +368,7 @@ String sayac(bool hedef) {
               dugme('TP / SL', cizgi, () => setState(() => cizgi = !cizgi)),
               dugme('Likidasyon (${liqs.length})', liqs.isNotEmpty, likListe),
               dugme('Sinyaller', false, gecmis),
+              dugme('Dalga', dalga, () => setState(() => dalga = !dalga)),
             ])),
       ])),
     );
@@ -463,6 +465,29 @@ cv.clipRect(Offset.zero & sz);
         yaz(cv, '${k}x ${f(p)}', Offset(gen - 66, yy), renk);
       }
     }
+   if (dalga) {
+  var a = cs.first.c, b = cs.first.c;
+  final bas = cs.length - v.length;
+  double? px, pa, pb;
+  for (var i = 0; i < cs.length; i++) {
+    a = cs[i].c * 0.2 + a * 0.8;
+    b = cs[i].c * (2 / 22) + b * (20 / 22);
+    if (i < bas) continue;
+    final x = (i - bas) * w + w / 2;
+    if (px != null) {
+      final yol = Path()
+        ..moveTo(px, y(pa!))
+        ..lineTo(x, y(a))
+        ..lineTo(x, y(b))
+        ..lineTo(px, y(pb!))
+        ..close();
+      cv.drawPath(yol, Paint()..color = (a > b ? up : down).withOpacity(0.3));
+    }
+    px = x;
+    pa = a;
+    pb = b;
+  }
+   } 
     for (var i = 0; i < v.length; i++) {
       final c = v[i];
       final p = Paint()
