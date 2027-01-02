@@ -459,20 +459,17 @@ class Chart extends CustomPainter {
     final bit = math.max(math.min(adet, cs.length), cs.length - kaydir);
 final v = cs.sublist(math.max(0, bit - adet), bit);
     var hi = v.map((e) => e.h).reduce(math.max);
-    var lo = v.map((e) => e.l).reduce(math.min);
-    if (s != null) {
-      if (s != null && kaydir == 0) {
-        hi = math.max(hi, p);
-        lo = math.min(lo, p);
-      }
-    }
-    final son60 = cs.sublist(math.max(0, cs.length - 60));
-    final ort =
-        son60.map((e) => e.c).reduce((a, b) => a + b) / son60.length;
-    if (kaydir == 0) 
-    hi = math.max(hi, ort * 1.011);
-    if (kaydir == 0)
-    lo = math.min(lo, ort * 0.989);
+var lo = v.map((e) => e.l).reduce(math.min);
+if (s != null && kaydir == 0) {
+  for (final p in [s!.sl, s!.tp2]) {
+    hi = math.max(hi, p);
+    lo = math.min(lo, p);
+  }
+}
+final son60 = cs.sublist(math.max(0, cs.length - 60));
+final ort = son60.map((e) => e.c).reduce((a, b) => a + b) / son60.length;
+if (kaydir == 0) hi = math.max(hi, ort * 1.011);
+if (kaydir == 0) lo = math.min(lo, ort * 0.989);
     final pad = (hi - lo) * 0.06 + 1;
     hi += pad;
     lo -= pad;
