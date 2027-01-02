@@ -460,11 +460,7 @@ cv.clipRect(Offset.zero & sz);
           cizgi(p, renk.withOpacity(0.18), 8);
           yy = y(p) - 7;
         }
-        yaz(
-            cv,
-            '${k}x ${yon > 0 ? 'Short' : 'Long'} ${f(p)} (${fark.toStringAsFixed(1)}%)',
-            Offset(gen - 165, yy),
-            renk);
+        yaz(cv, '${k}x ${f(p)}', Offset(gen - 66, yy), renk);
       }
     }
     for (var i = 0; i < v.length; i++) {
