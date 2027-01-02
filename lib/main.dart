@@ -12,6 +12,8 @@ const bg = Color(0xFF0B0E11), card = Color(0xFF161B22), gold = Color(0xFFF0B90B)
 const up = Color(0xFF0ECB81), down = Color(0xFFF6465D), soft = Color(0xFF848E9C);
 double olcek = 1.0;
 bool dalga = true;
+bool onay = true;
+List<List<int>> trend = [];
 
 class Candle {
   final int t;
@@ -64,6 +66,8 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     init();
+    await trendAl();
+if (no != surum) return;
     start();
   }
 
@@ -153,7 +157,13 @@ class _HomeState extends State<Home> {
       cs.add(c);
       if (cs.length > 300) cs.removeAt(0);
     }
-    if (k['x'] == true) analyze(cs.length - 1, true);
+    if (k['x'] == true) {
+  trendAl().catchError((_) {}).then((_) {
+    final i = cs.indexWhere((e) => e.t == c.t);
+    if (i >= 30) analyze(i, true);
+    if (mounted) setState(() {});
+  });
+}
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - sonBildirim > 5000) {
       sonBildirim = now;
@@ -179,7 +189,24 @@ class _HomeState extends State<Home> {
     }
     return o;
   }
-
+  
+Future<void> trendAl() async {
+  final ust = {'1m': '15m', '5m': '1h', '15m': '1h', '1h': '4h', '4h': '1d'}[tf]!;
+  final r = await http
+      .get(Uri.parse(
+          'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=$ust&limit=1500'))
+      .timeout(const Duration(seconds: 15));
+  if (r.statusCode != 200) throw 'HTTP ${r.statusCode}';
+  double? a, b;
+  final yeni = <List<int>>[];
+  for (final e in jsonDecode(r.body) as List) {
+    final c = double.parse(e[4]);
+    a = a == null ? c : c * 0.2 + a * 0.8;
+    b = b == null ? c : c * (2 / 22) + b * (20 / 22);
+    yeni.add([e[6] as int, a > b ? 1 : -1]);
+  }
+  trend = yeni;
+}
   void analyze(int n, bool bildir) {
     final a = ema(9), b = ema(21);
     double g = 0, d = 0, tr = 0;
@@ -195,6 +222,11 @@ class _HomeState extends State<Home> {
     final l = a[n - 1] <= b[n - 1] && a[n] > b[n] && r > 50 && r < 70;
     final s = a[n - 1] >= b[n - 1] && a[n] < b[n] && r < 50 && r > 30;
     if (!l && !s) return;
+    if (onay) {
+  final sure = {'1m': 60000, '5m': 300000, '15m': 900000, '1h': 3600000, '4h': 14400000}[tf]!;
+  final gecerli = trend.where((x) => x[0] < cs[n].t + sure);
+  if (gecerli.isEmpty || gecerli.last[1] != (l ? 1 : -1)) return;
+    }
     final e = cs[n].c, y = l ? 1 : -1;
     final sig = Sig(l, e, e - y * 1.5 * x, e + y * 2.25 * x, e + y * 4.5 * x,
         cs[n].t);
@@ -318,6 +350,10 @@ String sayac(bool hedef) {
         Row(children: [
           for (final t in ['1m', '5m', '15m', '1h', '4h'])
             dugme(t, t == tf, () => sec(t)),
+          dugme('Onay', onay, () {
+  onay = !onay;
+  sec(tf);
+}),
         ]),
             Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
