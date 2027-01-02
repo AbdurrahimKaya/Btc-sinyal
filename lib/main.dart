@@ -17,6 +17,7 @@ bool onay = true;
 List<List<int>> trend = [];
 
 class Candle {
+  double v = 0;
   final int t;
   final double o, h, l, c;
   Candle(this.t, this.o, this.h, this.l, this.c);
@@ -104,7 +105,7 @@ class _HomeState extends State<Home> {
       if (r.statusCode != 200) throw 'HTTP ${r.statusCode}';
       cs = (jsonDecode(r.body) as List)
           .map((e) => Candle(e[0], double.parse(e[1]), double.parse(e[2]),
-              double.parse(e[3]), double.parse(e[4])))
+              double.parse(e[3]), double.parse(e[4]))..v = double.parse(e[5]))
           .toList();
       await trendAl();
 if (no != surum) return;
@@ -153,6 +154,7 @@ if (no != surum) return;
     final k = jsonDecode(m)['k'];
     final c = Candle(k['t'], double.parse(k['o']), double.parse(k['h']),
         double.parse(k['l']), double.parse(k['c']));
+    c.v = double.parse(k['v']);
     if (cs.last.t == c.t) {
       cs[cs.length - 1] = c;
     } else {
@@ -531,6 +533,31 @@ cv.clipRect(Offset.zero & sz);
     pb = b;
   }
    } 
+    final kova = <int, double>{};
+final dilim = v.last.c * 0.0025;
+var dip = double.infinity, tepe = 0.0;
+void ekle(double p, double m) =>
+    kova.update((p / dilim).floor(), (a) => a + m, ifAbsent: () => m);
+for (var i = cs.length - 1; i >= 0; i--) {
+  final c = cs[i];
+  final g = (c.h + c.l + c.c) / 3;
+  for (final k in [10, 20, 25, 50, 100]) {
+    final alt = g * (1 - 1 / k + 0.004), ust = g * (1 + 1 / k - 0.004);
+    if (alt < dip) ekle(alt, c.v);
+    if (ust > tepe) ekle(ust, c.v);
+  }
+  dip = math.min(dip, c.l);
+  tepe = math.max(tepe, c.h);
+}
+final enCok = kova.values.fold(0.0, math.max);
+kova.forEach((k, m) {
+  final oran = enCok == 0 ? 0.0 : m / enCok;
+  final p = (k + 0.5) * dilim;
+  if (oran < 0.45 || p > hi || p < lo) return;
+  cv.drawRect(Rect.fromLTRB(0, y((k + 1) * dilim), gen, y(k * dilim)),
+      Paint()..color = gold.withOpacity(0.05 + 0.3 * oran));
+  if (oran > 0.8) yaz(cv, 'YOĞUN ${f(p)}', Offset(60, y(p) - 7), gold);
+});
     for (var i = 0; i < v.length; i++) {
       final c = v[i];
       final p = Paint()
