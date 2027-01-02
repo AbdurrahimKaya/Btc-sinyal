@@ -92,7 +92,7 @@ class _HomeState extends State<Home> {
       ls?.cancel();
       final r = await http
           .get(Uri.parse(
-              'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=$tf&limit=200'))
+              'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=$tf&limit=1500'))
           .timeout(const Duration(seconds: 15));
       if (no != surum) return;
       if (r.statusCode != 200) throw 'HTTP ${r.statusCode}';
@@ -247,7 +247,24 @@ class _HomeState extends State<Home> {
                         trailing: Text('${f(l.usd)} \$')))
                     .toList()));
   }
-
+String sayac(bool hedef) {
+  var kazanc = 0, kayip = 0;
+  for (final s in sigs) {
+    for (final c in cs.where((c) => c.t > s.t)) {
+      if (s.long ? c.l <= s.sl : c.h >= s.sl) {
+        kayip++;
+        break;
+      }
+      final tp = hedef ? s.tp2 : s.tp1;
+      if (s.long ? c.h >= tp : c.l <= tp) {
+        kazanc++;
+        break;
+      }
+    }
+  }
+  final n = kazanc + kayip;
+  return n == 0 ? 'veri yok' : '$kazanc/$n (%${(kazanc * 100 / n).round()})';
+}
   void gecmis() {
     showModalBottomSheet(
         context: context,
@@ -300,6 +317,10 @@ class _HomeState extends State<Home> {
           for (final t in ['1m', '5m', '15m', '1h', '4h'])
             dugme(t, t == tf, () => sec(t)),
         ]),
+            Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text('TP1: ${sayac(false)}   Hedef: ${sayac(true)}',
+        style: const TextStyle(color: gold, fontSize: 12))),
         Expanded(
             child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
