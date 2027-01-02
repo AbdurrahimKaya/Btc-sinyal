@@ -10,6 +10,7 @@ import 'package:flutter_background/flutter_background.dart';
 final notif = FlutterLocalNotificationsPlugin();
 const bg = Color(0xFF0B0E11), card = Color(0xFF161B22), gold = Color(0xFFF0B90B);
 const up = Color(0xFF0ECB81), down = Color(0xFFF6465D), soft = Color(0xFF848E9C);
+double olcek = 1.0;
 
 class Candle {
   final int t;
@@ -324,9 +325,16 @@ String sayac(bool hedef) {
         Expanded(
             child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+              onDoubleTap: () => setState(() => olcek = 1.0),
                 onScaleStart: (_) => baz = adet,
                 onScaleUpdate: (d) {
-                  if (d.pointerCount < 2) return;
+                  if (d.pointerCount < 2) {
+  if (d.localFocalPoint.dx > MediaQuery.of(context).size.width - 70) {
+    setState(() => olcek =
+        (olcek * math.exp(d.focalPointDelta.dy / 150)).clamp(0.3, 5.0));
+  }
+  return;
+}
                   setState(
                       () => adet = (baz / d.scale).round().clamp(20, 200));
                 },
@@ -403,6 +411,10 @@ class Chart extends CustomPainter {
     final pad = (hi - lo) * 0.06 + 1;
     hi += pad;
     lo -= pad;
+    final orta = (hi + lo) / 2, yari = (hi - lo) / 2 * olcek;
+hi = orta + yari;
+lo = orta - yari;
+cv.clipRect(Offset.zero & sz);
     final gen = sz.width - 56;
     final boy = sz.height - 18;
     final w = gen / v.length;
