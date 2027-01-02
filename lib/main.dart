@@ -347,14 +347,14 @@ Future<void> trendAl() async {
               ]),
               const Spacer(),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('Ekran: ${deg.toStringAsFixed(2)}%',
+                Text('Değişim: ${deg.toStringAsFixed(2)}%',
                     style: TextStyle(color: deg >= 0 ? up : down)),
                 Text('Servis: $servis',
                     style: const TextStyle(color: soft, fontSize: 11)),
               ]),
             ])),
         Row(children: [
-          for (final t in ['1m', '5m', '15m', '1h', '4h'])
+          for (final t in ['1m', '5m', '15m', '1h', '4h','1M'])
             dugme(t, t == tf, () => sec(t)),
           dugme('Onay', onay, () {
   onay = !onay;
