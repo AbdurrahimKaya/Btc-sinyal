@@ -539,14 +539,20 @@ cv.clipRect(Offset.zero & sz);
           Rect.fromLTRB(i * w + w * 0.15, y(math.max(c.o, c.c)),
               (i + 1) * w - w * 0.15, y(math.min(c.o, c.c)) + 1),
           p);
-      for (final g in sigs.where((g) => g.t == c.t)) {
-        yaz(
-            cv,
-            g.long ? ' L ' : ' S ',
-            Offset(x - 8, g.long ? y(c.l) + 4 : y(c.h) - 18),
-            Colors.black,
-            g.long ? up : down);
-      }
+       for (final g in sigs.where((g) => g.t == c.t)) {
+  final d = g.long ? 1.0 : -1.0;
+  final uc = g.long ? y(c.l) + 4 : y(c.h) - 4;
+  final ok = Path()
+    ..moveTo(x, uc)
+    ..lineTo(x - 9, uc + d * 12)
+    ..lineTo(x - 3, uc + d * 12)
+    ..lineTo(x - 3, uc + d * 22)
+    ..lineTo(x + 3, uc + d * 22)
+    ..lineTo(x + 3, uc + d * 12)
+    ..lineTo(x + 9, uc + d * 12)
+    ..close();
+  cv.drawPath(ok, Paint()..color = g.long ? up : down);
+}
     }
     if (s != null) {
       final lines = {
