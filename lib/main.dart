@@ -66,8 +66,6 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     init();
-    await trendAl();
-if (no != surum) return;
     start();
   }
 
@@ -106,6 +104,8 @@ if (no != surum) return;
           .map((e) => Candle(e[0], double.parse(e[1]), double.parse(e[2]),
               double.parse(e[3]), double.parse(e[4])))
           .toList();
+      await trendAl();
+if (no != surum) return;
       sigs = [];
       for (var i = 30; i < cs.length - 1; i++) {
         analyze(i, false);
