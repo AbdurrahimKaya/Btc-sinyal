@@ -258,18 +258,26 @@ Future<void> trendAl() async {
         const SizedBox(height: 4),
         Text(f(v), style: TextStyle(color: renk, fontWeight: FontWeight.bold)),
       ]));
-
-  Widget dugme(String ad, bool secili, VoidCallback bas) => Expanded(
-      child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: OutlinedButton(
-              onPressed: bas,
-              style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  foregroundColor: secili ? gold : soft,
-                  side: BorderSide(color: secili ? gold : card)),
-              child: Text(ad, style: const TextStyle(fontSize: 12)))));
-
+ Widget dugme(String ad, bool secili, VoidCallback bas) => Expanded(
+    child: GestureDetector(
+        onTap: bas,
+        child: Container(
+            height: 36,
+            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: secili ? gold.withOpacity(0.15) : card,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: secili ? gold : Colors.white12)),
+            child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(ad,
+                    maxLines: 1,
+                    style: TextStyle(
+                        color: secili ? gold : soft,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600))))));
   void likListe() {
     showModalBottomSheet(
         context: context,
@@ -425,7 +433,7 @@ onLongPressEnd: (_) => setState(() => imlec = null),
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Row(children: [
               dugme('TP / SL', cizgi, () => setState(() => cizgi = !cizgi)),
-              dugme('Likidasyon (${liqs.length})', liqs.isNotEmpty, likListe),
+              dugme('Lik. (${liqs.length})' , liqs.isNotEmpty, likListe),
               dugme('Sinyaller', false, gecmis),
               dugme('Demo', false, () => Navigator.push(context, MaterialPageRoute(builder: (_) => DemoSayfa(sigs.isEmpty ? 0.01 : (sigs.last.entry - sigs.last.sl).abs() / sigs.last.entry)))),
               dugme('Dalga', dalga, () => setState(() => dalga = !dalga)),
