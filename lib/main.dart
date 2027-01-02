@@ -620,6 +620,38 @@ kova.forEach((k, m) {
         yaz(cv, ad, Offset(4, y(p) - 14), renk);
       });
     }
+    final dokunus = <List<double>>[];
+for (var i = math.max(3, bit - 200); i < bit - 3; i++) {
+  final komsu = cs.sublist(i - 3, i + 4);
+  for (final p in [
+    if (cs[i].h == komsu.map((e) => e.h).reduce(math.max)) cs[i].h,
+    if (cs[i].l == komsu.map((e) => e.l).reduce(math.min)) cs[i].l,
+  ]) {
+    final j = dokunus.indexWhere((d) => (d[0] - p).abs() / p < 0.002);
+    if (j < 0) {
+      dokunus.add([p, 1]);
+    } else {
+      dokunus[j][0] = (dokunus[j][0] * dokunus[j][1] + p) / (dokunus[j][1] + 1);
+      dokunus[j][1]++;
+    }
+  }
+}
+final guncel = cs.last.c;
+for (final direnc in [true, false]) {
+  final liste = dokunus
+      .where((d) => d[1] >= 2 && (direnc ? d[0] > guncel : d[0] < guncel))
+      .toList()
+    ..sort((a, b) => (a[0] - guncel).abs().compareTo((b[0] - guncel).abs()));
+  for (final d in liste.take(2)) {
+    final p = d[0];
+    if (p > hi || p < lo) continue;
+    final renk = direnc ? down : up;
+    cv.drawLine(Offset(0, y(p)), Offset(gen, y(p)),
+        Paint()..color = renk.withOpacity(0.45));
+    yaz(cv, '${direnc ? 'DİR' : 'DES'} ${f(p)}', Offset(gen + 1, y(p) - 7),
+        Colors.white, renk);
+  }
+}
     if (imlec != null) {
   final ix = (imlec!.dx / w).floor().clamp(0, v.length - 1);
   final c = v[ix];
