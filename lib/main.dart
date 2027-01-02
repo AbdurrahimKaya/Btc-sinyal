@@ -12,6 +12,9 @@ final notif = FlutterLocalNotificationsPlugin();
 const bg = Color(0xFF0B0E11), card = Color(0xFF161B22), gold = Color(0xFFF0B90B);
 const up = Color(0xFF0ECB81), down = Color(0xFFF6465D), soft = Color(0xFF848E9C);
 double olcek = 1.0;
+int kaydir = 0;
+double birikim = 0;
+Offset? imlec;
 bool dalga = true;
 bool onay = true;
 List<List<int>> trend = [];
@@ -370,10 +373,22 @@ Future<void> trendAl() async {
         Expanded(
             child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-              onDoubleTap: () => setState(() => olcek = 1.0),
+              onLongPressStart: (d) => setState(() => imlec = d.localPosition),
+onLongPressMoveUpdate: (d) => setState(() => imlec = d.localPosition),
+onLongPressEnd: (_) => setState(() => imlec = null),
+              onDoubleTap: () => setState(() { olcek = 1.0; kaydir = 0; }),
                 onScaleStart: (_) => baz = adet,
                 onScaleUpdate: (d) {
                   if (d.pointerCount < 2) {
+                    if (d.localFocalPoint.dx <= MediaQuery.of(context).size.width - 70) {
+  birikim += d.focalPointDelta.dx;
+  final en = (MediaQuery.of(context).size.width - 56) / adet;
+  final n = (birikim / en).truncate();
+  if (n != 0) {
+    birikim -= n * en;
+    setState(() => kaydir = (kaydir + n).clamp(0, math.max(0, cs.length - adet)));
+  }
+                    }
   if (d.localFocalPoint.dx > MediaQuery.of(context).size.width - 70) {
     setState(() => olcek =
         (olcek * math.exp(d.focalPointDelta.dy / 150)).clamp(0.3, 5.0));
@@ -441,11 +456,12 @@ class Chart extends CustomPainter {
 
   @override
   void paint(Canvas cv, Size sz) {
-    final v = cs.sublist(math.max(0, cs.length - adet));
+    final bit = math.max(math.min(adet, cs.length), cs.length - kaydir);
+final v = cs.sublist(math.max(0, bit - adet), bit);
     var hi = v.map((e) => e.h).reduce(math.max);
     var lo = v.map((e) => e.l).reduce(math.min);
     if (s != null) {
-      for (final p in [s!.sl, s!.tp2]) {
+      if (s != null && kaydir == 0) {
         hi = math.max(hi, p);
         lo = math.min(lo, p);
       }
@@ -453,7 +469,9 @@ class Chart extends CustomPainter {
     final son60 = cs.sublist(math.max(0, cs.length - 60));
     final ort =
         son60.map((e) => e.c).reduce((a, b) => a + b) / son60.length;
+    if (kaydir == 0) 
     hi = math.max(hi, ort * 1.011);
+    if (kaydir == 0)
     lo = math.min(lo, ort * 0.989);
     final pad = (hi - lo) * 0.06 + 1;
     hi += pad;
@@ -512,9 +530,9 @@ cv.clipRect(Offset.zero & sz);
     }
    if (dalga) {
   var a = cs.first.c, b = cs.first.c;
-  final bas = cs.length - v.length;
+  final bas = bit - v.length;
   double? px, pa, pb;
-  for (var i = 0; i < cs.length; i++) {
+  for (var i = 0; i < bit; i++) {
     a = cs[i].c * 0.2 + a * 0.8;
     b = cs[i].c * (2 / 22) + b * (20 / 22);
     if (i < bas) continue;
@@ -597,7 +615,21 @@ kova.forEach((k, m) {
         yaz(cv, ad, Offset(4, y(p) - 14), renk);
       });
     }
-    final son = v.last.c;
+    if (imlec != null) {
+  final ix = (imlec!.dx / w).floor().clamp(0, v.length - 1);
+  final c = v[ix];
+  final px = ix * w + w / 2;
+  final py = imlec!.dy.clamp(0.0, boy);
+  final kalem = Paint()..color = Colors.white54;
+  cv.drawLine(Offset(px, 0), Offset(px, boy), kalem);
+  cv.drawLine(Offset(0, py), Offset(gen, py), kalem);
+  yaz(cv, ' ${f(hi - py / boy * (hi - lo))} ', Offset(gen + 2, py - 7),
+      Colors.black, Colors.white);
+  final t = DateTime.fromMillisecondsSinceEpoch(c.t);
+  yaz(cv, ' ${t.day}/${t.month} ${saat(t)}  A ${f(c.o)}  Y ${f(c.h)}  D ${f(c.l)}  K ${f(c.c)} ',
+      const Offset(4, 4), Colors.black, Colors.white);
+    }
+    final son = cs.last.c;
     cizgi(son, gold.withOpacity(0.6));
     yaz(cv, ' ${f(son)} ', Offset(gen + 2, y(son) - 7), Colors.black, gold);
   }
