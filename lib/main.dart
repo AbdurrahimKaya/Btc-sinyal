@@ -334,6 +334,9 @@ Future<void> trendAl() async {
         Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
+              Padding(
+    padding: const EdgeInsets.only(right: 10),
+    child: Image.asset('icon.png', width: 44, height: 44)),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('BTCUSDT · $tf mum', style: const TextStyle(color: soft)),
                 Text(price.toStringAsFixed(1),
